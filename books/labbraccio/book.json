@@ -9,7 +9,7 @@
   "layout": "book-local",
   "register": "intimate diary-memoir Hebrew — embodied, emotionally precise, never empty lyricism",
   "description": "Camilla Bertoluzza, *L'Abbraccio* — an intimate Italian diary-style memoir",
-  "storage_key_prefix": "book-labbraccio-reader",
+  "storage_key_prefix": "hachibuk-reader",
   "paths": {
     "source_pdf": "LAbbraccio-Camilla-Bertoluzza.pdf",
     "source_chapters": "source/chapters",
@@ -233,12 +233,12 @@
     }
   ],
   "reader": {
-    "kicker": "L'Abbraccio · תרגום עברי",
-    "kicker_chapter": "L'Abbraccio · תרגום עברי · Gemini",
+    "kicker": "קמילה ברטולוצה",
+    "kicker_chapter": "קמילה ברטולוצה",
     "home_title": "החיבוק",
     "home_brand": "החיבוק",
-    "home_lead": "קמילה ברטולוצה — תרגום עברי (טיוטה מלאה). סגנון יומן אינטימי.",
-    "home_meta": "{n} פרקים · Gemini · RTL",
+    "home_lead": "תרגום לעברית.",
+    "home_meta": "{n} פרקים",
     "poems": true,
     "chapters": [
       {

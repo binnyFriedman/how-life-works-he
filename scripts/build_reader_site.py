@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import argparse
 import html
-import json
 import re
 import shutil
 import sys
@@ -264,7 +263,7 @@ def page_shell(
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
-<title>{esc(title)} — {esc(book_title)}</title>
+<title>{esc(title) if title == book_title else f"{esc(title)} — {esc(book_title)}"}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Sora:wght@400;600&display=swap" rel="stylesheet"/>
@@ -326,73 +325,10 @@ def sync_media(book_root: Path, docs: Path) -> None:
             shutil.copy2(path, dst / path.name)
 
 
-PAGES_SKIP = {
-    "POEMS-INVENTORY.md",
-    "STYLE.md",
-    "00-prologo-with-voice.html",
-    "00-prologo-without-voice.html",
-}
-
-
-def publish_book_local_reader(book, docs: Path) -> None:
-    """Copy a book-local reader into repo docs/<id>/ for GitHub Pages."""
-    if book.raw.get("layout") != "book-local":
-        return
-    dest = ROOT / "docs" / book.id
-    if dest.exists():
-        shutil.rmtree(dest)
-    dest.mkdir(parents=True)
-    for path in sorted(docs.iterdir()):
-        if path.name in PAGES_SKIP or path.name.startswith("."):
-            continue
-        target = dest / path.name
-        if path.is_dir():
-            shutil.copytree(path, target)
-        else:
-            shutil.copy2(path, target)
-    print(f"published {dest.relative_to(ROOT)}")
-
-
-def reader_home_href(from_id: str, to_id: str, to_layout: str) -> str:
-    if to_layout == "legacy-root":
-        return "../index.html" if from_id != to_id else "index.html"
-    if from_id == "how-life-works":
-        return f"{to_id}/index.html"
-    if from_id == to_id:
-        return "index.html"
-    return f"../{to_id}/index.html"
-
-
-def other_reader_links(current_id: str) -> str:
-    books_root = ROOT / "books"
-    if not books_root.is_dir():
-        return ""
-    items: list[str] = []
-    for book_json in sorted(books_root.glob("*/book.json")):
-        book_id = book_json.parent.name
-        if book_id in {current_id, "_template"}:
-            continue
-        data = json.loads(book_json.read_text(encoding="utf-8"))
-        layout = data.get("layout")
-        local_index = book_json.parent / "docs" / "index.html"
-        root_index = ROOT / "docs" / "index.html"
-        published = ROOT / "docs" / book_id / "index.html"
-        if layout == "legacy-root" and not root_index.exists():
-            continue
-        if layout == "book-local" and not (local_index.exists() or published.exists()):
-            continue
-        title = data.get("title_target") or data.get("title") or book_id
-        author = data.get("author_target") or ""
-        label = f"{title} — {author}" if author else title
-        href = reader_home_href(current_id, book_id, layout or "book-local")
-        items.append(f'<li><a href="{esc(href)}">{esc(label)}</a></li>')
-    if not items:
-        return ""
-    return (
-        '<p class="prose">ספרים נוספים</p>\n<ol class="toc">\n'
-        + "\n".join(items)
-        + "\n</ol>\n"
-    )
+def reader_site_title(book) -> str:
+    if book.id == "how-life-works":
+        return book.title
+    return book.title_target or book.title
 
 
 def main() -> None:
@@ -414,7 +350,7 @@ def main() -> None:
 
     def shell(**kwargs):
         return page_shell(
-            book_title=book.title,
+            book_title=reader_site_title(book),
             storage_prefix=book.storage_key_prefix,
             chapters=chapters,
             **kwargs,
@@ -433,7 +369,7 @@ def main() -> None:
 {items}
 </ol>
 <p class="home-meta">{esc(home_meta)}</p>
-{other_reader_links(book.id)}"""
+"""
     (docs / "index.html").write_text(
         shell(
             title=book.reader["home_title"],
@@ -472,7 +408,6 @@ def main() -> None:
             rel = out
         print(f"wrote {rel}")
 
-    publish_book_local_reader(book, docs)
     print(f"done: book={book.id} {len(chapters)} chapters + index")
 
 
