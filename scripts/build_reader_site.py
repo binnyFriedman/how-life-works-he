@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 import shutil
 import sys
@@ -92,7 +93,9 @@ def is_title_echo(text: str, title: str) -> bool:
     return False
 
 
-def md_to_article_body(md: str, chapter_title: str, kicker: str) -> str:
+def md_to_article_body(
+    md: str, chapter_title: str, kicker: str, poems: bool = False
+) -> str:
     lines = md.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     blocks: list[str] = []
     para: list[str] = []
@@ -109,7 +112,7 @@ def md_to_article_body(md: str, chapter_title: str, kicker: str) -> str:
         if not lines_in:
             return
         # Multi-line short blocks are poems — keep line breaks (don't join to prose).
-        is_poem = len(lines_in) >= 2 and all(len(l) <= 72 for l in lines_in)
+        is_poem = poems and len(lines_in) >= 2 and all(len(l) <= 72 for l in lines_in)
         text = " ".join(lines_in) if not is_poem else "\n".join(lines_in)
         if not text.strip():
             return
@@ -171,25 +174,26 @@ def md_to_article_body(md: str, chapter_title: str, kicker: str) -> str:
     flush_para()
 
     # Single-line refrains between stanzas should stay verse, not prose.
-    promoted: list[str] = []
-    for i, block in enumerate(blocks):
-        if block.startswith('<p class="prose">') and block.endswith("</p>"):
-            inner = block[len('<p class="prose">') : -4]
-            plain = html.unescape(inner)
-            prev_poem = i > 0 and blocks[i - 1].startswith('<p class="poem">')
-            next_poem = i + 1 < len(blocks) and blocks[i + 1].startswith(
-                '<p class="poem">'
-            )
-            if (
-                (prev_poem or next_poem)
-                and len(plain) <= 48
-                and not re.search(r"[.!?…]$", plain)
-                and not re.match(r"^[—–-]", plain)
-            ):
-                promoted.append(f'<p class="poem">{inner}</p>')
-                continue
-        promoted.append(block)
-    blocks = promoted
+    if poems:
+        promoted: list[str] = []
+        for i, block in enumerate(blocks):
+            if block.startswith('<p class="prose">') and block.endswith("</p>"):
+                inner = block[len('<p class="prose">') : -4]
+                plain = html.unescape(inner)
+                prev_poem = i > 0 and blocks[i - 1].startswith('<p class="poem">')
+                next_poem = i + 1 < len(blocks) and blocks[i + 1].startswith(
+                    '<p class="poem">'
+                )
+                if (
+                    (prev_poem or next_poem)
+                    and len(plain) <= 48
+                    and not re.search(r"[.!?…]$", plain)
+                    and not re.match(r"^[—–-]", plain)
+                ):
+                    promoted.append(f'<p class="poem">{inner}</p>')
+                    continue
+            promoted.append(block)
+        blocks = promoted
 
     merged: list[str] = []
     list_buf: list[str] = []
@@ -322,6 +326,75 @@ def sync_media(book_root: Path, docs: Path) -> None:
             shutil.copy2(path, dst / path.name)
 
 
+PAGES_SKIP = {
+    "POEMS-INVENTORY.md",
+    "STYLE.md",
+    "00-prologo-with-voice.html",
+    "00-prologo-without-voice.html",
+}
+
+
+def publish_book_local_reader(book, docs: Path) -> None:
+    """Copy a book-local reader into repo docs/<id>/ for GitHub Pages."""
+    if book.raw.get("layout") != "book-local":
+        return
+    dest = ROOT / "docs" / book.id
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    for path in sorted(docs.iterdir()):
+        if path.name in PAGES_SKIP or path.name.startswith("."):
+            continue
+        target = dest / path.name
+        if path.is_dir():
+            shutil.copytree(path, target)
+        else:
+            shutil.copy2(path, target)
+    print(f"published {dest.relative_to(ROOT)}")
+
+
+def reader_home_href(from_id: str, to_id: str, to_layout: str) -> str:
+    if to_layout == "legacy-root":
+        return "../index.html" if from_id != to_id else "index.html"
+    if from_id == "how-life-works":
+        return f"{to_id}/index.html"
+    if from_id == to_id:
+        return "index.html"
+    return f"../{to_id}/index.html"
+
+
+def other_reader_links(current_id: str) -> str:
+    books_root = ROOT / "books"
+    if not books_root.is_dir():
+        return ""
+    items: list[str] = []
+    for book_json in sorted(books_root.glob("*/book.json")):
+        book_id = book_json.parent.name
+        if book_id in {current_id, "_template"}:
+            continue
+        data = json.loads(book_json.read_text(encoding="utf-8"))
+        layout = data.get("layout")
+        local_index = book_json.parent / "docs" / "index.html"
+        root_index = ROOT / "docs" / "index.html"
+        published = ROOT / "docs" / book_id / "index.html"
+        if layout == "legacy-root" and not root_index.exists():
+            continue
+        if layout == "book-local" and not (local_index.exists() or published.exists()):
+            continue
+        title = data.get("title_target") or data.get("title") or book_id
+        author = data.get("author_target") or ""
+        label = f"{title} — {author}" if author else title
+        href = reader_home_href(current_id, book_id, layout or "book-local")
+        items.append(f'<li><a href="{esc(href)}">{esc(label)}</a></li>')
+    if not items:
+        return ""
+    return (
+        '<p class="prose">ספרים נוספים</p>\n<ol class="toc">\n'
+        + "\n".join(items)
+        + "\n</ol>\n"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build reader site for a book")
     add_book_cli_args(parser)
@@ -360,7 +433,7 @@ def main() -> None:
 {items}
 </ol>
 <p class="home-meta">{esc(home_meta)}</p>
-"""
+{other_reader_links(book.id)}"""
     (docs / "index.html").write_text(
         shell(
             title=book.reader["home_title"],
@@ -378,7 +451,12 @@ def main() -> None:
         if not src.exists():
             raise SystemExit(f"Missing source: {src}")
         md = src.read_text(encoding="utf-8")
-        article = md_to_article_body(md, ch["title"], book.reader["kicker_chapter"])
+        article = md_to_article_body(
+            md,
+            ch["title"],
+            book.reader["kicker_chapter"],
+            poems=bool(book.raw.get("reader", {}).get("poems")),
+        )
         article += "\n" + chapter_nav(chapters, i)
         page = shell(
             title=ch["title"],
@@ -394,6 +472,7 @@ def main() -> None:
             rel = out
         print(f"wrote {rel}")
 
+    publish_book_local_reader(book, docs)
     print(f"done: book={book.id} {len(chapters)} chapters + index")
 
 

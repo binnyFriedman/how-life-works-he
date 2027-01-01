@@ -239,6 +239,7 @@
     "home_brand": "החיבוק",
     "home_lead": "קמילה ברטולוצה — תרגום עברי (טיוטה מלאה). סגנון יומן אינטימי.",
     "home_meta": "{n} פרקים · Gemini · RTL",
+    "poems": true,
     "chapters": [
       {
         "slug": "00-prologo",
