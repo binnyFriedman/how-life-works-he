@@ -113,7 +113,7 @@ def md_to_article_body(md: str, chapter_title: str, kicker: str) -> str:
         text = " ".join(lines_in) if not is_poem else "\n".join(lines_in)
         if not text.strip():
             return
-        if is_title_echo(" ".join(lines_in), title_norm):
+        if not is_poem and is_title_echo(" ".join(lines_in), title_norm):
             return
         if (
             not saw_lead
@@ -169,6 +169,27 @@ def md_to_article_body(md: str, chapter_title: str, kicker: str) -> str:
         para.append(stripped)
 
     flush_para()
+
+    # Single-line refrains between stanzas should stay verse, not prose.
+    promoted: list[str] = []
+    for i, block in enumerate(blocks):
+        if block.startswith('<p class="prose">') and block.endswith("</p>"):
+            inner = block[len('<p class="prose">') : -4]
+            plain = html.unescape(inner)
+            prev_poem = i > 0 and blocks[i - 1].startswith('<p class="poem">')
+            next_poem = i + 1 < len(blocks) and blocks[i + 1].startswith(
+                '<p class="poem">'
+            )
+            if (
+                (prev_poem or next_poem)
+                and len(plain) <= 48
+                and not re.search(r"[.!?…]$", plain)
+                and not re.match(r"^[—–-]", plain)
+            ):
+                promoted.append(f'<p class="poem">{inner}</p>')
+                continue
+        promoted.append(block)
+    blocks = promoted
 
     merged: list[str] = []
     list_buf: list[str] = []

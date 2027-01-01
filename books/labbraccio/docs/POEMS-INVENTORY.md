@@ -18,20 +18,19 @@ Excluded: prose, dialogue, English letter + Italian gloss apparatus, bullet list
 | 7 | `07-honey` | 36–44 | *Torta… / tisana…* / מכורבלות במרפסת | done (gold) |
 | 8 | `07-honey` | 72–94 | *Dolce cura…* / עוגות מקפצות | done (gold) |
 | 9 | `07-honey` | 154–168 | *Cammino…* / שקועה בנופים | done (gold) |
-| 10 | `10-nitzan` | 168–177 | *È una storia triste / quella della colpa…* | Short verse |
-| 11 | `10-nitzan` | 207–267 | **Canzone per un soldato** (EN) | English song; IT `Traduzione` follows 270–321 — keep **one** Hebrew poem, not both |
-| 12 | `11-sukkot` | ~187–195 | *Profumi d’Oriente…* | Short stanzas |
-| 13 | `12-luna-piena` | whole | *Ancora non sapevo ti chiamassi Rona…* | Nearly all verse |
-| 14 | `15-di-bocca-in-bocca` | 21–56 | *La mente pulsa… / Il cuore…* | Several linked stanzas |
-| 15 | `16-oceano-mare` | 49–72 | *L’Universo Orha…* | Portrait-as-poem |
-| 16 | `16-oceano-mare` | 131–148 | *Quanta immensa freschezza…* | Sea lyric |
-| 17 | `21-tribu` | 72–103 | *Tra un gioco e l’altro…* | Treehouse love poem (multi-stanza) |
-| 18 | `22-dolce-far-nulla` | 37–77 | *Il pomeriggio in soffitta…* | Long erotic/intimacy poem |
-| 19 | `23-e-come-ridere` | 21–28 | *Ho inspirato quel no…* | Breath lyric (then prose) |
-| 20 | `24-tutto-e-toccare` | 243–253 | *Tocco con mano…* — *Toccare è tutto* | Closing credo poem |
-| 21 | `26-creta` | 60–76 | *A più riprese… / Prima di chiederlo alla luna…* | Intention verses |
-| 22 | `30-meraviglia` | 69–77 | *È la danza della vita…* | Closing weave |
-| 23 | `30-meraviglia` | 99–118 | *Dai, dimmi! … Amore…* | Invocation / farewell lyric |
+| 10 | `10-nitzan` | 168–177 | *È una storia triste…* / לא הרנין לב איש | done (gold) |
+| 11 | `10-nitzan` | 207–267 | **Canzone per un soldato** / שיר לחייל | done (gold) |
+| 12–13 | `11-sukkot` (כולל המשך העמוד הבא) | מחזור רונה / ריח מזרח … עוד לא ידעתי שמך | done (gold) — חתיכה אחת |
+| 14 | `15-di-bocca-in-bocca` | 21–56 | *La mente pulsa…* / תודעה מתכווצת | done (gold) |
+| 15 | `16-oceano-mare` | 49–72 | *L’Universo Orha…* / יְקוּם אוֹרְחָה | done (gold) |
+| 16 | `16-oceano-mare` | 131–148 | *Quanta immensa freschezza…* / הוֹ אוֹקְיָנוֹס מָלוּחַ | done (gold) |
+| 17 | `21-tribu` | 72–103 | *Tra un gioco e l’altro…* / בֵּין קוֹרוֹת הָעֵץ | done (gold) |
+| 18 | `22-dolce-far-nulla` | 37–77 | *Il pomeriggio in soffitta…* / חֲבוּקִים וּרְדוּמִים | done (gold) |
+| 19 | `23-e-come-ridere` | 21–28 | *Ho inspirato quel no…* | לא שיר — נשאר פרוזה |
+| 20 | `24-tutto-e-toccare` | 243–253 | *Tocco con mano…* / לָגַעַת בַּיָּד | done (gold) |
+| 21 | `26-creta` | 60–79 | *A più riprese… / Prima di chiederlo alla luna…* / בַּדֶּרֶךְ, פְּעָמִים רַבּוֹת | done (gold) |
+| 22 | `30-meraviglia` | 69–77 | *È la danza della vita…* / זֶהוּ רִקּוּד הַחַיִּים | done (gold) |
+| 23 | `30-meraviglia` | 99–118 | *Dai, dimmi! … Amore…* / נוּ, אִמְרִי לִי | done (gold) |
 
 **Count: 23 poem units** (some multi-stanza).
 
